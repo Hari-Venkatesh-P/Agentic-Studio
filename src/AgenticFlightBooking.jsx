@@ -163,7 +163,7 @@ function AgenticFlightBooking() {
     >
       {/* New Flight Agentic UI */}
       <section>
-        <h1>AI Flight Booking Agent</h1>
+        <h1 style={{color: "black"}}>AI Flight Booking Agent</h1>
 
         <p>Tell the agent what flight you want to book.</p>
 
