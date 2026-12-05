@@ -5,13 +5,16 @@ export default function ComponentLibraryExplorer({ library }) {
   const [selected, setSelected] = useState(null);
   const [activeTab, setActiveTab] = useState("components");
 
-  console.log("ComponentLibraryExplorer Props:", { library, selected, activeTab });
-  const components =  Object.entries(
-  library?.components || {}
-).map(([name, definition]) => ({
-  name,
-  ...definition,
-}));
+  const componentCollection = library?.components;
+  const components = Array.isArray(componentCollection)
+    ? componentCollection.map((definition, index) => ({
+        name: definition?.name || definition?.displayName || `Component ${index + 1}`,
+        ...definition,
+      }))
+    : Object.entries(componentCollection || {}).map(([name, definition]) => ({
+        name,
+        ...definition,
+      }));
 
   const libraryData = useMemo(() => {
     try {
@@ -63,7 +66,7 @@ export default function ComponentLibraryExplorer({ library }) {
         background: "#ffffff",
         borderRight: "1px solid #e2e8f0",
       }}>
-        <h2 style={{ fontSize: "18px" }}>
+        <h2 style={{ fontSize: "18px", color: "#1e293b", marginTop: 0 }}>
           Component Library
         </h2>
 

@@ -1,7 +1,7 @@
 
 import { useState } from "react";
-import { Renderer } from "@openuidev/react-lang";
 import { bookingLibrary } from "./openui/bookingLibrary";
+import { Renderer } from "@openuidev/react-lang";
 
 function AIFormGenerator() {
   const [query, setQuery] = useState("");
@@ -11,57 +11,6 @@ function AIFormGenerator() {
 
   const [error, setError] = useState("");
 
-  // OpenUI generation instructions
-  const systemInstruction = `
-You are an OpenUI Lang UI generator.
-
-${bookingLibrary.prompt()}
-
-Generate a booking form using the registered components.
-
-IMPORTANT RULES:
-
-1. Always use BookingForm as the root component.
-2. Available components:
-   BookingForm, BookingField, Box, Row, Stack, Grid, Card.
-3. BookingForm must contain an array of items.
-4. Layout components can contain BookingField components only.
-5. Do not nest layout components inside other layouts.
-6. Use Row for horizontally aligned fields.
-7. Use Stack for vertically aligned fields.
-8. Use Grid for two or more column layouts.
-9. Use Card for grouping related fields.
-10. Use Box for grouping fields with background or padding.
-
-OPENUI LANG SYNTAX RULES:
-
-1. ALWAYS use positional arguments.
-2. NEVER use named arguments such as items= or gap=.
-3. NEVER use Python-style keyword arguments.
-4. Declare every BookingField using a separate variable.
-5. Declare every layout using a separate variable.
-6. Reference variables inside arrays.
-7. Use only registered components.
-
-COMPONENT SIGNATURES:
-
-BookingField(label, name, type, placeholder, required, value, options)
-Row(items, gap, justify)
-Stack(items, gap)
-Grid(items, columns, gap)
-Box(items, padding, background)
-Card(title, description, items)
-BookingForm(title, items)
-
-IMPORTANT:
-- Use arrays as the first argument for layout components.
-- Use "" instead of null for optional string arguments.
-- Use true or false for boolean arguments.
-- Never pass individual components as separate arguments.
-- Always return root = BookingForm(...).
-- Return valid OpenUI Lang only.
-- Do not return Markdown or explanations.
-`;
 
   // Generate dynamic OpenUI form
   const generateUI = async () => {
@@ -81,7 +30,7 @@ IMPORTANT:
           },
           body: JSON.stringify({
             query,
-            systemInstruction,
+            libraryPrompt: bookingLibrary.prompt(),
           }),
         }
       );
@@ -116,7 +65,7 @@ IMPORTANT:
         fontFamily: "Arial",
       }}
     >
-      <h1>AI Booking Form Builder</h1>
+      <h1 style={{ textAlign: "center", color: "#333" }}>AI Form Builder</h1>
 
       <h3>Describe your booking requirements</h3>
 

@@ -1,20 +1,11 @@
-
 export const uiComponentConfig = {
   libraryName: "AgentFlightUI",
-
   rootComponent: "AgentFlightUI",
-
   components: [
     {
       name: "AgentFlightUI",
       description: "Root component for all flight booking UI.",
-      arguments: [
-        {
-          name: "items",
-          type: "Array of UI components",
-        },
-      ],
-      usage: 'AgentFlightUI([component1, component2])',
+      arguments: [{ name: "items", type: "Array of UI components" }],
     },
     {
       name: "FlightSearchSummary",
@@ -24,11 +15,10 @@ export const uiComponentConfig = {
         { name: "destination", type: "string" },
         { name: "date", type: "string" },
       ],
-      usage: 'FlightSearchSummary("Chennai", "Singapore", "2026-12-15")',
     },
     {
       name: "FlightOption",
-      description: "Displays an individual flight with a selection button.",
+      description: "Displays an individual flight with a Select Flight action.",
       arguments: [
         { name: "flightId", type: "string" },
         { name: "airline", type: "string" },
@@ -38,26 +28,25 @@ export const uiComponentConfig = {
         { name: "duration", type: "string" },
         { name: "price", type: "string" },
         { name: "stops", type: "string" },
+        { name: "action", type: "OpenUI action" },
       ],
-      usage: 'FlightOption("FL001", "Air India", "AI346", "06:00 AM", "01:30 PM", "5h 30m", "₹18500", "Non-stop")',
     },
     {
       name: "FlightResults",
-      description: "Displays a collection of available flights.",
+      description: "Displays available flight options.",
       arguments: [
         { name: "title", type: "string" },
         { name: "flights", type: "Array of FlightOption references" },
       ],
-      usage: 'FlightResults("Available Flights", [flight1, flight2])',
     },
     {
       name: "FlightConfirmation",
-      description: "Displays booking confirmation details and confirmation action.",
+      description: "Displays booking confirmation with a Confirm Booking action.",
       arguments: [
         { name: "flightId", type: "string" },
         { name: "message", type: "string" },
+        { name: "action", type: "OpenUI action" },
       ],
-      usage: 'FlightConfirmation("FL001", "Confirm your flight booking?")',
     },
     {
       name: "FlightBookingResult",
@@ -67,18 +56,14 @@ export const uiComponentConfig = {
         { name: "status", type: "string" },
         { name: "message", type: "string" },
       ],
-      usage: 'FlightBookingResult("FLBK123", "CONFIRMED", "Booking successful")',
     },
   ],
-
   rules: [
     "Always use positional arguments.",
-    "Never use named arguments.",
     "Declare each component using a separate variable.",
-    "Use variable references inside arrays.",
-    "Use only the registered components.",
+    "Reference variables inside arrays.",
+    "Use only registered components.",
     "Always return root = AgentFlightUI(...).",
-    "Return valid OpenUI Lang only.",
     "Never invent entity data.",
   ],
 };

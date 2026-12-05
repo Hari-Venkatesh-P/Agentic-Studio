@@ -1,8 +1,9 @@
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Renderer } from "@openuidev/react-lang";
 
 import { flightLibrary } from "./openui/flightLibrary";
+import { flightToolProvider, setOpenUIResponseHandler } from "./openui/toolProvider";
 
 function AgenticFlightBooking() {
 
@@ -10,11 +11,14 @@ function AgenticFlightBooking() {
   // Flight Agent States
   const [flightQuery, setFlightQuery] = useState("");
   const [flightResponse, setFlightResponse] = useState(null);
-  const [flightSessionId, setFlightSessionId] = useState(null);
   const [flightAgentMessage, setFlightAgentMessage] = useState("");
   const [flightLoading, setFlightLoading] = useState(false);
-  const [flightActionLoading, setFlightActionLoading] = useState(false);
   const [flightError, setFlightError] = useState("");
+
+  useEffect(() => {
+    setOpenUIResponseHandler(setFlightResponse);
+    return () => setOpenUIResponseHandler(null);
+  }, []);
 
   // Flight Search
   const searchFlights = async () => {
@@ -23,38 +27,13 @@ function AgenticFlightBooking() {
     setFlightLoading(true);
     setFlightError("");
     setFlightResponse(null);
-    setFlightSessionId(null);
     setFlightAgentMessage("");
 
     try {
-      const result = await fetch(
-        "http://localhost:3001/api/agent/flights/search",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            query: flightQuery,
-          }),
-        }
-      );
-
-      const data = await result.json();
-
-      if (!result.ok) {
-        throw new Error(data.message || "Flight search failed");
-      }
+      const data = await flightToolProvider.searchFlights({ query: flightQuery });
 
       setFlightAgentMessage(data.agentMessage || "");
 
-      if (data.sessionId) {
-        setFlightSessionId(data.sessionId);
-      }
-
-      if (data.response) {
-        setFlightResponse(data.response);
-      }
     } catch (err) {
       console.error("Flight Search Error:", err);
       setFlightError(err.message || "Flight search failed");
@@ -62,95 +41,6 @@ function AgenticFlightBooking() {
       setFlightLoading(false);
     }
   };
-
-  // Listen for Flight Selection and Confirmation
-  useEffect(() => {
-    if (!flightSessionId) return;
-
-    // User selects a flight
-    const handleFlightSelect = async (event) => {
-      const { flightId } = event.detail;
-
-      setFlightActionLoading(true);
-      setFlightError("");
-
-      try {
-        const result = await fetch(
-          "http://localhost:3001/api/agent/flights/select",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              sessionId: flightSessionId,
-              flightId,
-            }),
-          }
-        );
-
-        const data = await result.json();
-
-        if (!result.ok) {
-          throw new Error(data.message || "Flight selection failed");
-        }
-
-        setFlightAgentMessage(data.agentMessage || "");
-        setFlightResponse(data.response);
-      } catch (err) {
-        console.error("Flight Selection Error:", err);
-        setFlightError(err.message || "Flight selection failed");
-      } finally {
-        setFlightActionLoading(false);
-      }
-    };
-
-    // User confirms booking
-    const handleFlightConfirm = async (event) => {
-      const { flightId } = event.detail;
-
-      setFlightActionLoading(true);
-      setFlightError("");
-
-      try {
-        const result = await fetch(
-          "http://localhost:3001/api/agent/flights/confirm",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              sessionId: flightSessionId,
-              flightId,
-            }),
-          }
-        );
-
-        const data = await result.json();
-
-        if (!result.ok) {
-          throw new Error(data.message || "Flight booking failed");
-        }
-
-        setFlightAgentMessage(data.agentMessage || "");
-        setFlightResponse(data.response);
-      } catch (err) {
-        console.error("Flight Confirmation Error:", err);
-        setFlightError(err.message || "Flight booking failed");
-      } finally {
-        setFlightActionLoading(false);
-      }
-    };
-
-    window.addEventListener("flight-select", handleFlightSelect);
-    window.addEventListener("flight-confirm", handleFlightConfirm);
-
-    return () => {
-      window.removeEventListener("flight-select", handleFlightSelect);
-      window.removeEventListener("flight-confirm", handleFlightConfirm);
-    };
-  }, [flightSessionId]);
 
   return (
     <div
@@ -208,14 +98,11 @@ function AgenticFlightBooking() {
           </p>
         )}
 
-        {flightActionLoading && (
-          <p>Agent is processing your selection...</p>
-        )}
-
         {flightResponse && (
           <div style={{ marginTop: "25px" }}>
             <Renderer
               library={flightLibrary}
+              toolProvider={flightToolProvider}
               response={flightResponse}
               onError={(errors) => {
                 console.error("Flight Renderer Errors:", errors);

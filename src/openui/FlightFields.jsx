@@ -1,11 +1,11 @@
 
-import { defineComponent } from "@openuidev/react-lang";
+import { action, defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import "./FlightFields.css";
 
-// Individual Flight Option
 export const FlightOption = defineComponent({
   name: "FlightOption",
-  description: "Displays a flight option with a selection button.",
+  description: "Displays a flight option with an OpenUI Select Flight action.",
   props: z.object({
     flightId: z.string(),
     airline: z.string(),
@@ -15,36 +15,45 @@ export const FlightOption = defineComponent({
     duration: z.string(),
     price: z.string(),
     stops: z.string(),
+    action: action().optional(),
   }),
-  component: ({ props }) => (
-    <div style={{
-      border: "1px solid #ddd",
-      borderRadius: "10px",
-      padding: "16px",
-      marginBottom: "12px"
-    }}>
-      <h3>{props.airline} - {props.flightNumber}</h3>
-      <p>{props.departureTime} → {props.arrivalTime}</p>
-      <p>Duration: {props.duration}</p>
-      <p>Stops: {props.stops}</p>
-      <h3>{props.price}</h3>
-
-      <button
-        onClick={() => {
-          window.dispatchEvent(
-            new CustomEvent("flight-select", {
-              detail: { flightId: props.flightId }
-            })
-          );
-        }}
-      >
-        Select Flight
-      </button>
-    </div>
-  ),
+  component: function FlightOptionView({ props }) {
+    const triggerAction = useTriggerAction();
+    return (
+      <article className="flight-card">
+        <div className="flight-airline">
+          <h3>{props.airline}</h3>
+          <p>{props.flightNumber}</p>
+        </div>
+        <div className="flight-route">
+          <strong className="flight-time">{props.departureTime}</strong>
+          <div className="flight-duration">
+            {props.duration}
+            <div className="flight-route-line" />
+            <div className="flight-stops">{props.stops}</div>
+          </div>
+          <strong className="flight-time">{props.arrivalTime}</strong>
+        </div>
+        <div className="flight-price">
+          <strong>{props.price}</strong>
+          <button
+            className="flight-select-button"
+            type="button"
+            onClick={() => {
+              const actionPlan = props.action && typeof props.action === "object" && "steps" in props.action
+                ? props.action
+                : undefined;
+              triggerAction(`Select flight ${props.flightId}`, undefined, actionPlan);
+            }}
+          >
+            Select Flight
+          </button>
+        </div>
+      </article>
+    );
+  },
 });
 
-// Flight Results
 export const FlightResults = defineComponent({
   name: "FlightResults",
   description: "Displays available flight options.",
@@ -53,14 +62,13 @@ export const FlightResults = defineComponent({
     flights: z.array(FlightOption.ref),
   }),
   component: ({ props, renderNode }) => (
-    <div>
+    <section className="flight-results">
       <h2>{props.title}</h2>
       {renderNode(props.flights)}
-    </div>
+    </section>
   ),
 });
 
-// Flight Search Summary
 export const FlightSearchSummary = defineComponent({
   name: "FlightSearchSummary",
   description: "Displays flight search details.",
@@ -70,7 +78,7 @@ export const FlightSearchSummary = defineComponent({
     date: z.string(),
   }),
   component: ({ props }) => (
-    <div>
+    <div className="flight-search-summary">
       <h3>Flight Search</h3>
       <p>{props.origin} → {props.destination}</p>
       <p>Date: {props.date}</p>
@@ -78,39 +86,38 @@ export const FlightSearchSummary = defineComponent({
   ),
 });
 
-// Booking Confirmation
 export const FlightConfirmation = defineComponent({
   name: "FlightConfirmation",
-  description: "Asks the user to confirm flight booking.",
+  description: "Asks the user to confirm flight booking through an OpenUI action.",
   props: z.object({
     flightId: z.string(),
     message: z.string(),
+    action: action().optional(),
   }),
-  component: ({ props }) => (
-    <div style={{
-      border: "1px solid #16a34a",
-      borderRadius: "10px",
-      padding: "16px"
-    }}>
-      <h3>Confirm Your Booking</h3>
-      <p>{props.message}</p>
-
-      <button
-        onClick={() => {
-          window.dispatchEvent(
-            new CustomEvent("flight-confirm", {
-              detail: { flightId: props.flightId }
-            })
-          );
-        }}
-      >
-        Confirm Booking
-      </button>
-    </div>
-  ),
+  component: function FlightConfirmationView({ props }) {
+    const triggerAction = useTriggerAction();
+    return (
+      <section className="flight-confirmation">
+        <h3>Confirm Your Booking</h3>
+        <p>{props.message}</p>
+        <p className="flight-confirmation-id">Flight ID: {props.flightId}</p>
+        <button
+          className="flight-confirm-button"
+          type="button"
+          onClick={() => {
+            const actionPlan = props.action && typeof props.action === "object" && "steps" in props.action
+              ? props.action
+              : undefined;
+            triggerAction(`Confirm booking ${props.flightId}`, undefined, actionPlan);
+          }}
+        >
+          Confirm Booking
+        </button>
+      </section>
+    );
+  },
 });
 
-// Booking Result
 export const FlightBookingResult = defineComponent({
   name: "FlightBookingResult",
   description: "Displays the final flight booking result.",
@@ -120,16 +127,15 @@ export const FlightBookingResult = defineComponent({
     message: z.string(),
   }),
   component: ({ props }) => (
-    <div>
+    <section className="flight-result">
       <h2>Booking Result</h2>
       <p>{props.message}</p>
-      <p>Booking ID: {props.bookingId}</p>
-      <p>Status: {props.status}</p>
-    </div>
+      <p>Booking ID: <span className="flight-confirmation-id">{props.bookingId}</span></p>
+      <p>Status: <span className="flight-result-status">{props.status}</span></p>
+    </section>
   ),
 });
 
-// Root Component
 export const AgentFlightUI = defineComponent({
   name: "AgentFlightUI",
   description: "Root component for the flight booking agent UI.",
@@ -144,7 +150,7 @@ export const AgentFlightUI = defineComponent({
     ),
   }),
   component: ({ props, renderNode }) => (
-    <div>
+    <div className="flight-root">
       {renderNode(props.items)}
     </div>
   ),
