@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { bookingLibrary } from "./openui/bookingLibrary";
+import { postJson } from "./openui/toolProvider";
 import { Renderer } from "@openuidev/react-lang";
 
 function AIFormGenerator() {
@@ -21,25 +22,10 @@ function AIFormGenerator() {
     setResponse(null);
 
     try {
-      const result = await fetch(
-        "http://localhost:3001/api/form/generate-ui",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            query,
-            libraryPrompt: bookingLibrary.prompt(),
-          }),
-        }
-      );
-
-      const data = await result.json();
-
-      if (!result.ok) {
-        throw new Error(data.message || "UI generation failed");
-      }
+      const data = await postJson("/api/form/generate-ui", {
+        query,
+        libraryPrompt: bookingLibrary.prompt(),
+      });
 
       if (!data.response) {
         throw new Error("Gemini returned an empty response");
