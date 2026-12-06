@@ -1,4 +1,4 @@
-import { uiComponentConfig } from "../constants.js";
+import { uiComponentConfig } from "../../constants.js";
 
 export function bookingUiPrompt(libraryPrompt = "") {
   return `You are an OpenUI Lang UI generator.
@@ -82,9 +82,10 @@ confirmAction = Action([@Run(confirmBooking)])
 17. Never call a Mutation inline inside Action, never use named arguments, and never output confirmBooking(...), passengers=[], or CONFIRM_BOOKING.
 18. FLIGHT_BOOKING_RESULT must generate FlightBookingResult using entityData exactly as provided.
 19. FLIGHT_SEARCH_RESULTS must generate FlightSearchSummary and FlightResults using entityData exactly as provided.
-20. Never generate HTML, React, JSON, or plain-text representations.
-21. Do not add fields or values absent from entityData.
-22. Use the entityData flightId verbatim, but make it valid OpenUI string syntax.
+20. For each flight, declare a selectFlight Mutation with that flightId, then a selectAction using Action([@Run(selectFlight)]), and pass selectAction as the final FlightOption argument.
+21. Never generate HTML, React, JSON, or plain-text representations.
+22. Do not add fields or values absent from entityData.
+23. Use each entityData flightId verbatim, but make it valid OpenUI string syntax.
 
 Generate the UI appropriate for the given intent.`;
 }

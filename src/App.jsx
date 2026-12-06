@@ -15,7 +15,7 @@ function App() {
     <div className="app-container">
       <nav className="app-navbar">
         <div className="navbar-brand">
-          AI Code Assistant
+          Agent Studio
         </div>
 
         <div className="navbar-tabs">

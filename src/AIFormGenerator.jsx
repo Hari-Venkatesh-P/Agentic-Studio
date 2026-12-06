@@ -22,7 +22,7 @@ function AIFormGenerator() {
 
     try {
       const result = await fetch(
-        "http://localhost:3001/api/generate-ui",
+        "http://localhost:3001/api/form/generate-ui",
         {
           method: "POST",
           headers: {
@@ -67,7 +67,7 @@ function AIFormGenerator() {
     >
       <h1 style={{ textAlign: "center", color: "#333" }}>AI Form Builder</h1>
 
-      <h3>Describe your booking requirements</h3>
+      <h3>Describe your form requirements</h3>
 
       <textarea
         rows={5}

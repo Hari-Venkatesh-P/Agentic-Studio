@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mockFlights } from "../data/flights.mock.js";
-import { searchFlights, confirmFlight } from "../routes/flight.routes.js";
+import { searchFlights, confirmFlight } from "../service/flight.service.js";
 
 function validCriteria(extra = {}) {
   return { origin: "Chennai", destination: "Mumbai", departureDate: "2026-12-10", passengers: 1, cabinClass: "Economy", sortBy: "price", page: 1, pageSize: 50, ...extra };

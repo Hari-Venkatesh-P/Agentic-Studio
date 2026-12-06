@@ -29,14 +29,23 @@ test("provider registers search, select, and confirm operations", () => {
   assert.match(provider, /confirmBooking:/);
 });
 
-test("natural-language route performs exactly one extraction call", () => {
-  const route = read("backend/routes/flight.routes.js");
-  assert.equal((route.match(/await extractFlightSearch/g) || []).length, 1);
-  assert.doesNotMatch(route, /generateUi|generateOpenUI|generateWithTools/);
+test("flight route delegates search and booking work to its service", () => {
+  const route = read("api/routes/flight.routes.js");
+  assert.match(route, /searchFlightsFromQuery/);
+  assert.match(route, /selectFlight/);
+  assert.match(route, /confirmFlightBooking/);
+  assert.doesNotMatch(route, /mockFlights|generateFlightUi|Mutation\(/);
 });
 
-test("structured OpenUI Query does not use Gemini extraction", () => {
-  const route = read("backend/routes/openui.routes.js");
-  const querySection = route.slice(route.indexOf("openUiRoutes.post(\"/query/flights\""), route.indexOf("openUiRoutes.post(\"/mutation/confirm-booking\""));
-  assert.doesNotMatch(querySection, /gemini|extractFlightSearch|generate|generateFlightUi/);
+test("form route delegates generation to its service", () => {
+  const route = read("api/routes/form.routes.js");
+  assert.match(route, /generateBookingForm/);
+  assert.doesNotMatch(route, /generateUi|bookingUiPrompt/);
+});
+
+test("flight service reuses common helper functions", () => {
+  const service = read("api/service/flight.service.js");
+  assert.match(service, /from "\.\.\/utils\/helper\.js"/);
+  assert.match(service, /normalizeCity/);
+  assert.match(service, /quoteOpenUi/);
 });

@@ -35,14 +35,14 @@ async function postJson(path, payload) {
 export const flightToolProvider = {
   searchFlights: async (args) => {
     const payload = searchFlightsSchema.parse(args);
-    return postJson("/api/agent/flights/search", payload);
+    return postJson("/api/flights/search", payload);
   },
   selectFlight: async (args) => {
     const payload = selectFlightSchema.parse(args);
-    return postJson("/api/agent/flights/select", payload);
+    return postJson("/api/flights/select", payload);
   },
   confirmBooking: async (args) => {
     const payload = confirmBookingSchema.parse(args);
-    return postJson("/api/openui/mutation/confirm-booking", payload);
+    return postJson("/api/flights/confirm-booking", payload);
   },
 };
