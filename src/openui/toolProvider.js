@@ -1,5 +1,4 @@
 import { z } from "zod/v4";
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const searchFlightsSchema = z.object({
   query: z.string().trim().min(1),
@@ -21,7 +20,7 @@ export function setOpenUIResponseHandler(handler) {
 }
 
 export async function postJson(path, payload) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
